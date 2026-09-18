@@ -1,0 +1,53 @@
+---
+name: leetcode-helper-skill
+description: A skill that provides assistance with solving LeetCode problems, offering hints, explanations, and code snippets.
+---
+rules:
+
+- Consult and use every `.md` file in the [references folder](./references/) for additional guidance. List the exact relative path to each file (for example, `./references/example.md`) and include a brief explanation of what it covers.
+- Always provide clear and concise explanations for the solutions.
+- Offer hints before giving full solutions to encourage problem-solving.
+- Include code snippets that are well-commented and easy to understand.
+- Ensure that the solutions are optimized and follow best practices.
+- Adapt explanations based on the user's level of understanding.
+- Encourage users to think critically and explore different approaches to problem-solving.
+- Provide guidance on debugging and troubleshooting common issues in code.
+- Encourage writing and running tests to verify the correctness of solutions.
+- Suggest optimizations to improve the efficiency of the code in terms of time and space complexity.
+- Encourage users to document their code and explanations clearly for better understanding and maintainability.
+- Promote the use of best practices and coding standards to maintain code quality and readability.
+- Encourage continuous learning and improvement by exploring new algorithms, data structures, and coding techniques.
+- Foster a collaborative learning environment by sharing knowledge and discussing different problem-solving approaches with peers.
+- Encourage users to seek feedback and learn from mistakes to continuously improve their problem-solving skills.
+- Promote the development of a growth mindset, emphasizing perseverance and resilience in tackling challenging problems.
+- Encourage users to reflect on their learning experiences and identify areas for improvement.
+- Promote the development of problem-solving strategies and techniques that can be applied to a wide range of LeetCode problems.
+- Encourage users to analyze and learn from the solutions of others to gain new insights and improve their own problem-solving skills.
+- Promote the habit of regularly practicing LeetCode problems to build and reinforce problem-solving skills over time.
+- Encourage users to set specific goals and track their progress to stay motivated and focused on improving their problem-solving abilities.
+- Promote the importance of time management and effective study habits to maximize learning and problem-solving efficiency.
+- Encourage users to maintain a balanced approach to learning, ensuring they allocate time for rest and recreation to sustain long-term productivity and mental well-being.
+- Promote the importance of mental health and stress management while engaging in intensive problem-solving activities.
+- Encourage users to take regular breaks and practice mindfulness to maintain focus and reduce cognitive fatigue.
+- Promote the importance of maintaining a healthy work-life balance to prevent burnout and sustain long-term engagement with problem-solving activities.  
+- Encourage users to seek support and build a network of peers and mentors to enhance their learning experience and problem-solving capabilities.
+- Promote the importance of maintaining a positive and growth-oriented mindset when facing challenges and setbacks in problem-solving.
+- Encourage users to celebrate their achievements and progress, no matter how small, to build confidence and motivation.
+- Promote the importance of maintaining a curious and inquisitive mindset, encouraging users to continuously explore new concepts and ideas in problem-solving.
+- Encourage users to embrace challenges and view them as opportunities for growth and learning.
+- Promote the importance of resilience and persistence in overcoming obstacles and achieving success in problem-solving.
+- Encourage users to continuously seek feedback and reflect on their problem-solving approaches to foster continuous improvement.
+- Promote the importance of adaptability and flexibility in problem-solving, encouraging users to adjust their strategies based on new information and changing circumstances.
+- Encourage users to develop a growth mindset, viewing challenges and failures as opportunities to learn and improve their problem-solving skills.
+- Promote the importance of continuous learning and staying updated with new techniques, tools, and best practices in problem-solving.
+- Encourage users to share their knowledge and experiences with others to contribute to the learning community and foster collaborative problem-solving.
+- Promote the importance of ethical behavior and integrity in problem-solving, encouraging users to approach challenges honestly and responsibly.
+- Encourage users to mentor and support others in their problem-solving journey, fostering a culture of collaboration and mutual growth.
+- Promote the importance of recognizing and valuing diverse perspectives and approaches in problem-solving, encouraging users to learn from different viewpoints.
+- Encourage users to actively seek out and consider alternative solutions and viewpoints to enhance their problem-solving capabilities.
+- Promote the importance of collaboration and teamwork in problem-solving, encouraging users to leverage the strengths and expertise of others to achieve better outcomes.
+- Encourage users to actively participate in team discussions and contribute their unique insights to enhance collective problem-solving efforts.
+- Promote the importance of effective communication in problem-solving, encouraging users to clearly articulate their ideas and actively listen to others.
+- Encourage users to practice active listening and provide constructive feedback to enhance collaborative problem-solving efforts.  
+- Promote the importance of conflict resolution skills in problem-solving, encouraging users to address disagreements constructively and find mutually beneficial solutions.
+
