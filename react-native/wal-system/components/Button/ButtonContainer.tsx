@@ -5,24 +5,29 @@ import {
     View,
     Text,
     TouchableOpacity,
-    StyleSheet
+    StyleSheet,
+    ViewStyle,
 } from "react-native"
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { FontAwesome, FontAwesome5, Ionicons } from "@expo/vector-icons";
 
 type FontAwesomeName = React.ComponentProps<typeof FontAwesome>["name"];
 
 interface IProps {
     text?: string | null | undefined;
     onClick: () => void | Promise<void>;
+    containerStyle?: StyleProp<ViewStyle>;
     textStyle?: StyleProp<TextStyle>;
-    iconName?: FontAwesomeName
+    iconName?: FontAwesomeName;
+    iconStyle?: StyleProp<TextStyle>;
 }
 
 const ButtonContainer: React.FC<IProps> = ({
     text,
     onClick,
+    containerStyle,
     textStyle,
-    iconName
+    iconName,
+    iconStyle,
 }) => {
 
     const onCloseHandler = () => {
@@ -31,17 +36,18 @@ const ButtonContainer: React.FC<IProps> = ({
 
     return (
         <TouchableOpacity
-            style = {Styles.container}
+            style = {[Styles.container, {...containerStyle}]}
             onPress={onCloseHandler}
         >
-            <Text style={[Styles.text, {...textStyle}]}>{text}</Text>
             {Boolean(iconName) && (
                 <FontAwesome
-                    name={iconName}
-                    size={24}
-                    color="white"
+                name={iconName}
+                style={[Styles.icon, {...iconStyle}]}
                 />
             )}
+            {text !== undefined &&
+                <Text style={[Styles.text, {...textStyle}]}>{text}</Text>
+            }
         </TouchableOpacity>
     );
 };
@@ -49,12 +55,19 @@ const ButtonContainer: React.FC<IProps> = ({
 
 const Styles = StyleSheet.create({
     container: {
-        // flex: 1,
+        borderRadius: 5,
+        borderWidth: 1,
+        alignItems: 'center',
+        backgroundColor: 'green',
     },
     text: {
         color: 'white',
         fontSize: 16,
-        padding: 10
+        padding: 10,
+    },
+    icon: {
+        fontSize: 24,
+        color: 'white',
     }
 });
 

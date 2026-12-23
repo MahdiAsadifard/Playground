@@ -11,13 +11,13 @@ import {
 
 interface IProps {
     visibleModal: boolean;
-    text: string | null | undefined;
+    headerText: string | null | undefined;
     onClosed: () => void;
 }
 
 const ModalContainer: React.FC<PropsWithChildren<IProps>> = ({
     visibleModal = false,
-    text,
+    headerText,
     onClosed,
     children
 }) => {
@@ -40,10 +40,8 @@ const ModalContainer: React.FC<PropsWithChildren<IProps>> = ({
             statusBarTranslucent={true}
         >
             <SafeAreaView style={Styles.container}>
+                <Text numberOfLines={1} style={Styles.header}>{headerText}</Text>
                 <ScrollView>
-                    <Text 
-                        numberOfLines={1}
-                        style={Styles.header}>{text}</Text>
                     {children}
                 </ScrollView>
                 <TouchableOpacity

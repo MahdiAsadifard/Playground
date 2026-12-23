@@ -39,9 +39,22 @@ const CameraContainer: React.FC<IProps> = ({
     }
 
     if(!permission.granted){
-        return <View style={Styles.container}>
-            <Text>Permission to access camera is required.</Text>
-            <Button title="Grant permission" onPress={requestPermission} />
+        return <View style={[
+            Styles.container,
+            {
+                alignItems: 'center',
+               justifyContent: 'center',
+            }]}>
+            <Text style={{
+                fontWeight: 'bold',
+                fontSize: 18
+            }}>Permission to access camera is required.</Text>
+            <ButtonContainer 
+                text="Grant permission"
+                onClick={requestPermission}
+                textStyle= {{
+                }}
+            />
         </View>;
     }
 
@@ -121,7 +134,7 @@ const CameraContainer: React.FC<IProps> = ({
     if(visibleModal) {
         return (
             <ModalContainer
-                text="OCR Text"
+                headerText="OCR Text"
                 visibleModal={visibleModal}
                 onClosed={() => setVisibleModal(false)}
             >
@@ -157,18 +170,22 @@ const CameraContainer: React.FC<IProps> = ({
                     //     borderRadius: 5,
                     // }}
                     iconName="camera"
+                    containerStyle={{backgroundColor: 'transparent', padding: 10}}
                 />
                 <ButtonContainer 
                     onClick={toggleCameraFacing}
                     iconName="refresh"
+                    containerStyle={{backgroundColor: 'transparent', padding: 10}}
                 />
                 <ButtonContainer 
                     onClick={onTourchHandler}
                     iconName="flash"
+                    containerStyle={{backgroundColor: 'transparent', padding: 10}}
                 />
                 <ButtonContainer 
                     onClick={onRawText}
                     iconName="text-width"
+                    containerStyle={{backgroundColor: 'transparent', padding: 10}}
                 />
             </View>
         </CameraView>
