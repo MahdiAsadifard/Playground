@@ -47,6 +47,18 @@
           "recordAudioAndroid": true,
           "barcodeScannerEnabled": true
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#232323",
+          "image": "./assets/walmart-logo.png",
+          "dark": {
+            "image": "./assets/walmart-logo.png",
+            "backgroundColor": "#000000"
+          },
+          "imageWidth": 200
+        }
       ]
     ]
   }
