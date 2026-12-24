@@ -9,16 +9,17 @@ import {
     ViewStyle,
 } from "react-native"
 import { FontAwesome, FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { colors } from "../../common/global";
 
 type FontAwesomeName = React.ComponentProps<typeof FontAwesome>["name"];
 
 interface IProps {
     text?: string | null | undefined;
     onClick: () => void | Promise<void>;
-    containerStyle?: StyleProp<ViewStyle>;
+    containerStyle?: StyleProp<ViewStyle> | StyleProp<ViewStyle>[];
     textStyle?: StyleProp<TextStyle>;
     iconName?: FontAwesomeName;
-    iconStyle?: StyleProp<TextStyle>;
+    iconStyle?: StyleProp<TextStyle> | StyleProp<TextStyle>[];
 }
 
 const ButtonContainer: React.FC<IProps> = ({
@@ -57,7 +58,7 @@ const Styles = StyleSheet.create({
     container: {
         borderRadius: 5,
         alignItems: 'center',
-        backgroundColor: 'green',
+        backgroundColor: colors.default,
     },
     text: {
         color: 'white',

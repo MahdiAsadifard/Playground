@@ -7,13 +7,14 @@ import {
     Alert,
     TouchableOpacity,
 } from "react-native";
+import BottomSheet, { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import * as Storage from "../../common/mmkv/mmkvStorage";
 import ButtonContainer from "../../components/Button/ButtonContainer";
 import Purging from "./Purging";
-import BottomSheet, { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet';
 
 import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel } from "../../types/camera";
+import { colors } from "../../common/global";
 
 interface IProps {
     callback?: () => Promise<void> | void;
@@ -172,7 +173,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
     };
     return (
         <View style={styles.container}>
-            <View style={[styles.row, styles.header, { justifyContent: 'space-evenly', alignItems: 'center'}]}>
+            <View style={[styles.row, styles.header, { justifyContent: 'space-between', alignItems: 'center'}]}>
                 <ButtonContainer 
                     iconName="arrow-circle-left"
                     onClick={() => {
@@ -206,9 +207,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onContinuePurgning}>
                         <Text>Continue Purging</Text>
                         <ButtonContainer 
-                            onClick={() => {
-                                onContinuePurgning();
-                            }}
+                            onClick={onContinuePurgning}
                             containerStyle = {styles.actionMenuContainer}
                             iconName="camera"
                             iconStyle={styles.actionMenuIcon}
@@ -217,9 +216,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onDelete}>
                         <Text>Delete</Text>
                         <ButtonContainer 
-                            onClick={() => {
-                                onContinuePurgning();
-                            }}
+                            onClick={onDelete}
                             containerStyle = {styles.actionMenuContainer}
                             iconName="trash"
                             iconStyle={styles.actionMenuIcon}
@@ -227,7 +224,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     </TouchableOpacity>
                 </BottomSheetView>
             </BottomSheetModal>
-           </View>
+        </View>
     );
 };
 
@@ -237,10 +234,10 @@ const styles = StyleSheet.create({
         padding: 10,
     },
     header: {
-        backgroundColor: 'green',
+        backgroundColor: colors.default,
         fontSize: 16,
         color: 'white',
-        borderRadius: 5,
+        borderRadius: 10,
         padding: 15,
         margin: 5
     },
@@ -267,8 +264,11 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center'
     },
+    actionMenuContainerIcon: {
+        borderBottomWidth: 0
+    },
     actionMenuIcon: {
-        color: 'black',
+        color: colors.default,
     },
 }); 
 

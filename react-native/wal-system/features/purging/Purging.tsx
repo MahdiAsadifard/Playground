@@ -42,7 +42,7 @@ const Purging: React.FC<IProps> = ({
         // set a unique id if not exists
         labels.map(l => l.id ?? crypto.randomUUID());
 
-        const allLabels = [...scannedLabels, ...labels];
+        const allLabels: ScannedLabel[] = [...scannedLabels, ...labels];
         setScannedLabels(allLabels);
         Storage.setObject({
             name: purgeId,

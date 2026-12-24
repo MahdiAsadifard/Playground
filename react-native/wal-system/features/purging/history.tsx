@@ -7,11 +7,11 @@ import {
     TouchableOpacity
 } from "react-native";
 import * as Storage from "../../common/mmkv/mmkvStorage";
-import ButtonContainer from "../../components/Button/ButtonContainer";
 import PurgingHistoryDetail from "./historyDetail";
+import ButtonContainer from "../../components/Button/ButtonContainer";
 
 import { customizePurgingHeader } from "./helpers/helper";
-
+import { colors } from "../../common/global";
 interface IProps {
     callback?: () => Promise<void> | void;
 };
@@ -53,15 +53,28 @@ const PurgingHistory: React.FC<IProps> = ({
 
     return (
         <View style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.headerText}>History</Text>
+            </View>
             <ScrollView>
                 {keys.map((k: string, index: number) => {
                     return(
                         <TouchableOpacity
                             key={k}
-                            style={styles.box}
+                            style={[styles.box, styles.row]}
                             onPress={() => onPressHandler(k)}
                         >
                             <Text style={styles.text}>{customizePurgingHeader(k)}</Text>
+                            <ButtonContainer
+                                onClick={() => {onPressHandler(k)}}
+                                iconName="caret-right"
+                                iconStyle={{
+                                    color: colors.default
+                                }}
+                                containerStyle={{
+                                    backgroundColor: colors.transparent
+                                }}
+                            />
                         </TouchableOpacity>
                     )
                 })}
@@ -75,17 +88,32 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 10,
     },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-between'
+    },
     box: {
         padding: 10,
         borderWidth: 1,
         borderRadius: 5,
         borderColor: 'grey',
-        margin: 10
+        marginTop: 10,
+        alignItems: 'center'
     },
     text: {
         fontSize: 14,
         color: 'black'
-    }
+    },
+    header: {
+        padding: 10,
+        alignItems: 'center',
+        backgroundColor: colors.default,
+        borderRadius: 10
+    },
+    headerText: {
+        color: colors.white,
+        fontSize: 18
+    },
 }); 
 
 export default PurgingHistory;
