@@ -19,7 +19,7 @@ const ListView: React.FC<PropsWithChildren<IProps>> = ({
     }
 
     const onRecordCallback = useCallback((item: any) => {
-        console.log("=== listview-record-callback: ", item);
+       // console.log("=== listview-record-callback: ", item);
     }, []);
 
     const onItemSeparatorComponent = useCallback(() => {

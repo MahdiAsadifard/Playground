@@ -10,8 +10,10 @@ import * as Storage from "../../common/mmkv/mmkvStorage";
 import ButtonContainer from "../../components/Button/ButtonContainer";
 import PurgingHistoryDetail from "./historyDetail";
 
+import { customizePurgingHeader } from "./helpers/helper";
+
 interface IProps {
-    callback: () => Promise<void> | void;
+    callback?: () => Promise<void> | void;
 };
 
 const PurgingHistory: React.FC<IProps> = ({
@@ -39,7 +41,7 @@ const PurgingHistory: React.FC<IProps> = ({
     if(visibleDetail) {
         return (
             <PurgingHistoryDetail
-                selectedKey={selectedKey}
+                purgeKey={selectedKey}
                 callback={() => {
                     setVisibleDetail(false);
                     setSelectedKeys("");
@@ -59,17 +61,11 @@ const PurgingHistory: React.FC<IProps> = ({
                             style={styles.box}
                             onPress={() => onPressHandler(k)}
                         >
-                            <Text style={styles.text}>{k}</Text>
+                            <Text style={styles.text}>{customizePurgingHeader(k)}</Text>
                         </TouchableOpacity>
                     )
                 })}
             </ScrollView>
-            <ButtonContainer 
-                text="Back"
-                onClick={() => {
-                    if(callback) callback();
-                }}
-            />
         </View>
     );
 };

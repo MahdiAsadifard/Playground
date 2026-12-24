@@ -1,27 +1,36 @@
-import React, { useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import React, { useState, useEffect } from "react";
+import { StyleSheet, View, Text, ActivityIndicator } from "react-native";
 
 import CameraContainer  from "../../components/camera/CameraContainer";
 import ListView from "../../components/list/ListView";
 import ButtonContainer from "../../components/Button/ButtonContainer";
-import PurgingHistory from "./history";
 
 import * as Storage from "../../common/mmkv/mmkvStorage"
-import { ImmkvObject } from "../../common/mmkv/types";
+import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel }  from "../../types/camera";
 
-interface IProps {};
+interface IProps {
+    callback: () => Promise<void> | void;
+    history?: {
+        scannedId: string,
+        scannedLabel?: ScannedLabel[],
+    };
+};
 
-const Purging: React.FC<IProps> = () : React.ReactNode => {
+const Purging: React.FC<IProps> = ({
+    callback,
+    history = null
+}) : React.ReactNode => {
     const [scannedLabels, setScannedLabels] = useState<ScannedLabel[]>([]);
-    const [visiblePurging, setVisiblePurging] = useState<boolean>(false);
-    const [visibleHistory, setVisibleHistory] = useState<boolean>(false);
-    const [purgeId, setPurgeId] = useState<string>();
+
+    const [purgeId, setPurgeId] = useState<string>("PURGE_ID_" + new Date().toISOString().slice(0, 19));
+
+    const isNewPurging = history === null;
     
     const onCameraCallback = (labels: ScannedLabel[]) => {
-        console.log("====", labels)
         if(labels.length === 0) {
             labels.push({
+                id: crypto.randomUUID(),
                 allLocations: [],
                 casePack: "0",
                 labelId: "0",
@@ -30,88 +39,44 @@ const Purging: React.FC<IProps> = () : React.ReactNode => {
                 upc: ""
             })
         }
-        setScannedLabels(prev => [...prev, ...labels]);
+        // set a unique id if not exists
+        labels.map(l => l.id ?? crypto.randomUUID());
+
+        const allLabels = [...scannedLabels, ...labels];
+        setScannedLabels(allLabels);
+        Storage.setObject({
+            name: purgeId,
+            object: allLabels
+        });
     }
 
-    const createNewPurning = () => {
-        const newPurgeId = "PURGE_ID_" + new Date().toISOString().slice(0, 19);
-        const initPurge: ScannedLabel[] = [{
-            allLocations: [],
-            casePack: "0",
-            labelId: "0",
-            primaryLocation: "0",
-            productName: "NOT_FOUND",
-            upc: ""
-        }];
+    useEffect(() => {
+        if(!isNewPurging) {
+            setPurgeId(history.scannedId);
+            setScannedLabels(history.scannedLabel ?? []);
+        }
+    }, []);
 
-        const newPurging: ImmkvObject<ScannedLabel[]> = {
-            name: newPurgeId,
-            object: initPurge
-        };
-        
-        Storage.setObject(newPurging);
-        setPurgeId(newPurgeId);
-        setVisiblePurging(true);
-    };
-
-    if(visiblePurging) {
-        return (
+    return (
         <View style={Styles.container}>
+            <Text style= {{
+                color: isNewPurging ? 'green': 'blue',
+                alignSelf: 'center'
+            }}>
+                {isNewPurging ? 'New: ' : 'Continue: '}
+                {customizePurgingHeader(purgeId)}
+            </Text>
             <CameraContainer callback={onCameraCallback} />
             <ListView data={scannedLabels} />
             <ButtonContainer 
                 text="Back"
                 onClick={() => {
-                    setVisiblePurging(false);
+                    if(callback) callback();
                 }}
+                containerStyle={{margin: 10}}
             />
         </View>
-        );
-    };
-
-    if(visibleHistory) return <PurgingHistory callback={() => setVisibleHistory(false)} />;
-    
-     return (
-        <View style={Styles.container}>
-            <View style={Styles.box}>
-                <ButtonContainer 
-                    //iconName="plus-square-o"
-                    text="Create new purging"
-                    containerStyle = {{
-                        alignSelf: 'center',
-                        backgroundColor: 'white',
-                    }}
-                    iconStyle= {{
-                        fontSize: 50
-                    }}
-                    textStyle={{
-                        color: 'green'
-                    }}
-                    onClick={() => createNewPurning()}
-                />
-            </View>
-            <View style={Styles.box}>
-                <ButtonContainer 
-                    //iconName="plus-square-o"
-                    text="History"
-                    containerStyle = {{
-                        alignSelf: 'center',
-                        backgroundColor: 'white',
-                    }}
-                    iconStyle= {{
-                        fontSize: 50
-                    }}
-                    textStyle={{
-                        color: 'green'
-                    }}
-                    onClick={() => {
-                        setVisibleHistory(true);
-                        // setVisiblePurging(false)
-                    }}
-                />
-            </View>
-        </View>
-     );
+    );
 };
 
 const Styles = StyleSheet.create({

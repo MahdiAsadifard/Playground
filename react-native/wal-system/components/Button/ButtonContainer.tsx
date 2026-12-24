@@ -56,7 +56,6 @@ const ButtonContainer: React.FC<IProps> = ({
 const Styles = StyleSheet.create({
     container: {
         borderRadius: 5,
-        borderWidth: 1,
         alignItems: 'center',
         backgroundColor: 'green',
     },

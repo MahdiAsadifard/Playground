@@ -1,7 +1,7 @@
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 
-import Purging from './features/purging/Purging'; 
+import PurgingContainer from './features/purging/PurgingContainer'; 
 
 export default function App() {
 
@@ -9,7 +9,7 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <StatusBar style="auto" />
-        <Purging />
+        <PurgingContainer />
       </SafeAreaView>
     </SafeAreaProvider>
   );
