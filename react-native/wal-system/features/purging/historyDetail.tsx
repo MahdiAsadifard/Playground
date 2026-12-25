@@ -15,6 +15,7 @@ import Purging from "./Purging";
 import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel } from "../../types/camera";
 import { colors } from "../../common/global";
+import { purgingSort } from "../../types/puring";
 
 interface IProps {
     callback?: () => Promise<void> | void;
@@ -152,7 +153,19 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
             </ScrollView>
         )
     };
-    
+
+    const onSorting = (type: purgingSort) => {
+        if (type !== purgingSort.locations) return;
+
+        setPurgeList(prev =>
+            [...prev].sort((a, b) => {
+                if (!a.primaryLocation) return b.primaryLocation ? 1 : 0; // no location goes last
+                if (!b.primaryLocation) return -1;
+                return a.primaryLocation.localeCompare(b.primaryLocation, undefined, { numeric: true });
+            })
+        );
+    };
+   
     useEffect(() => {
         getHistory();
     }, []);
@@ -188,10 +201,13 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 />
                 <Text style={[styles.text, {color: 'white'}]}>{headerText}</Text>
                 <ButtonContainer 
-                    iconName="filter"
+                    iconName="ellipsis-v"
                     containerStyle={{
                         borderWidth: 0,
                         borderColor: 'transparent'
+                    }}
+                    iconStyle={{
+                        paddingHorizontal: 10,
                     }}
                     onClick={() => openMenuSheet()}
                     />
@@ -204,24 +220,35 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 enablePanDownToClose
             >
                 <BottomSheetView style={{padding: 24}}>
-                    <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onContinuePurgning}>
-                        <Text>Continue Purging</Text>
-                        <ButtonContainer 
-                            onClick={onContinuePurgning}
-                            containerStyle = {styles.actionMenuContainer}
-                            iconName="camera"
-                            iconStyle={styles.actionMenuIcon}
-                        />
-                    </TouchableOpacity>
-                    <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onDelete}>
-                        <Text>Delete</Text>
-                        <ButtonContainer 
-                            onClick={onDelete}
-                            containerStyle = {styles.actionMenuContainer}
-                            iconName="trash"
-                            iconStyle={styles.actionMenuIcon}
-                        />
-                    </TouchableOpacity>
+                    <ScrollView>
+                        <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onContinuePurgning}>
+                            <Text>Continue Purging</Text>
+                            <ButtonContainer 
+                                onClick={onContinuePurgning}
+                                containerStyle = {styles.actionMenuContainer}
+                                iconName="camera"
+                                iconStyle={styles.actionMenuIcon}
+                            />
+                        </TouchableOpacity>
+                        <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={() => onSorting(purgingSort.locations)}>
+                            <Text>Sort by Location</Text>
+                            <ButtonContainer 
+                                onClick={() => onSorting(purgingSort.locations)}
+                                containerStyle = {styles.actionMenuContainer}
+                                iconName="sort-amount-asc"
+                                iconStyle={styles.actionMenuIcon}
+                            />
+                        </TouchableOpacity>
+                        <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={onDelete}>
+                            <Text>Delete</Text>
+                            <ButtonContainer 
+                                onClick={onDelete}
+                                containerStyle = {styles.actionMenuContainer}
+                                iconName="trash"
+                                iconStyle={styles.actionMenuIcon}
+                            />
+                        </TouchableOpacity>
+                    </ScrollView>
                 </BottomSheetView>
             </BottomSheetModal>
         </View>

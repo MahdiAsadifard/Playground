@@ -1,0 +1,1 @@
+export enum purgingSort  {"locations" , "date" };
