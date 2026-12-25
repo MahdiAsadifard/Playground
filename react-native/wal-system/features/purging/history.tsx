@@ -11,7 +11,7 @@ import PurgingHistoryDetail from "./historyDetail";
 import ButtonContainer from "../../components/Button/ButtonContainer";
 
 import { customizePurgingHeader } from "./helpers/helper";
-import { colors } from "../../common/global";
+import { colors, customStyles} from "../../common/global";
 interface IProps {
     callback?: () => Promise<void> | void;
 };
@@ -25,7 +25,15 @@ const PurgingHistory: React.FC<IProps> = ({
     
     const getHistory = () => {
         const _keys: Array<string> = Storage.getAllKeys();
-        setKeys(_keys);
+        const sortedKeys = sortKeys(_keys);
+        console.log("===sorted: ", sortedKeys);
+        setKeys(sortedKeys);
+    };
+
+    const sortKeys = (_keys: string[]): string[] => {
+        const formatDate = (d: string) => d.replace('PURGE_ID_', '');
+
+        return [..._keys].sort((a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0));
     };
 
     const onPressHandler = (_key: string) => {
@@ -56,12 +64,12 @@ const PurgingHistory: React.FC<IProps> = ({
             <View style={styles.header}>
                 <Text style={styles.headerText}>History</Text>
             </View>
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false}>
                 {keys.map((k: string, index: number) => {
                     return(
                         <TouchableOpacity
                             key={k}
-                            style={[styles.box, styles.row]}
+                            style={[styles.row, customStyles.box]}
                             onPress={() => onPressHandler(k)}
                         >
                             <Text style={styles.text}>{customizePurgingHeader(k)}</Text>
@@ -94,25 +102,28 @@ const styles = StyleSheet.create({
     },
     box: {
         padding: 10,
-        borderWidth: 1,
-        borderRadius: 5,
-        borderColor: 'grey',
+        paddingVertical: 25,
+        borderRadius: 10,
         marginTop: 10,
-        alignItems: 'center'
+        alignItems: 'center',
+        backgroundColor:  colors.box,
     },
     text: {
-        fontSize: 14,
-        color: 'black'
+        fontSize: 16,
+        color: 'black',
+        fontWeight: 'bold'
     },
     header: {
-        padding: 10,
+        paddingBottom: 10,
         alignItems: 'center',
-        backgroundColor: colors.default,
-        borderRadius: 10
+        backgroundColor: colors.transparent,
+        borderRadius: 10,
+        borderBottomWidth: 1,
+        borderColor: colors.default
     },
     headerText: {
-        color: colors.white,
-        fontSize: 18
+        color: colors.default,
+        fontSize: 20
     },
 }); 
 

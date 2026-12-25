@@ -14,7 +14,7 @@ import Purging from "./Purging";
 
 import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel } from "../../types/camera";
-import { colors } from "../../common/global";
+import { colors, customStyles } from "../../common/global";
 import { purgingSort } from "../../types/puring";
 
 interface IProps {
@@ -105,16 +105,16 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const detailList = () => {
         return (
-             <ScrollView>
+             <ScrollView  showsVerticalScrollIndicator={false}>
                 {purgeList.map((purgeItem: ScannedLabel, index: number) => {
                     return (
-                        <View style={styles.box} key={index}>
+                        <View style={[customStyles.box, {justifyContent:'space-between'}]} key={index}>
                             {
                                 Object.entries(purgeItem).map(([key, value], labelIndex) => {
                                     return (
                                         <View style={[styles.row, {justifyContent: 'space-between'}]} key={labelIndex}>
-                                            <Text style={styles.text}>{key}</Text>
-                                            <Text style={styles.text}>{value?.toString()}</Text>
+                                            <Text style={customStyles.text}>{key}</Text>
+                                            <Text style={customStyles.text}>{value?.toString()}</Text>
                                         </View>
                                     )
                                 })
@@ -123,7 +123,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                 <ButtonContainer 
                                     iconName="trash-o"
                                     iconStyle={{
-                                        color: 'red'
+                                        color: 'red',
+                                        padding:10
                                     }}
                                     onClick={() => {
                                         removeFromPurged(purgeItem);
@@ -143,7 +144,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                     }}
                                     containerStyle = {{
                                         backgroundColor: 'transparent',
-                                        borderWidth: 0
+                                        borderWidth: 0,
+                                        padding:10
                                     }}
                                 />
                             </View>
@@ -271,13 +273,6 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         justifyContent: 'space-around'
-    },
-    box: {
-        padding: 10,
-        borderWidth: 1,
-        borderRadius: 5,
-        borderColor: 'grey',
-        margin: 10
     },
     text: {
         fontSize: 14,
