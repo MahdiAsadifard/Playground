@@ -7,6 +7,7 @@ import {
     Alert,
     TouchableOpacity,
 } from "react-native";
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import BottomSheet, { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import * as Storage from "../../common/mmkv/mmkvStorage";
 import ButtonContainer from "../../components/Button/ButtonContainer";
@@ -16,6 +17,7 @@ import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel } from "../../types/camera";
 import { colors, customStyles } from "../../common/global";
 import { purgingSort } from "../../types/puring";
+import { useBanner } from "../../common/hooks/bannerHook";
 
 interface IProps {
     callback?: () => Promise<void> | void;
@@ -29,6 +31,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const [purgeList, setPurgeList] = useState<ScannedLabel[]>([]);
     const [visiblePurging, setVisiblePurging] = useState<boolean>(false);
+    const { updateBannerContent } = useBanner();
 
     const modalRef = useRef<BottomSheetModal>(null);
 
@@ -103,58 +106,54 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         modalRef.current?.present();
     };
 
-    const detailList = () => {
-        return (
-             <ScrollView  showsVerticalScrollIndicator={false}>
-                {purgeList.map((purgeItem: ScannedLabel, index: number) => {
-                    return (
-                        <View style={[customStyles.box, {justifyContent:'space-between'}]} key={index}>
-                            {
-                                Object.entries(purgeItem).map(([key, value], labelIndex) => {
-                                    return (
-                                        <View style={[styles.row, {justifyContent: 'space-between'}]} key={labelIndex}>
-                                            <Text style={customStyles.text}>{key}</Text>
-                                            <Text style={customStyles.text}>{value?.toString()}</Text>
-                                        </View>
-                                    )
-                                })
-                            }
-                            <View style={[styles.row]}>
-                                <ButtonContainer 
-                                    iconName="trash-o"
-                                    iconStyle={{
-                                        color: 'red',
-                                        padding:10
-                                    }}
-                                    onClick={() => {
-                                        removeFromPurged(purgeItem);
-                                    }}
-                                    containerStyle = {{
-                                        backgroundColor: 'transparent',
-                                        borderWidth: 0
-                                    }}
-                                />
-                                <ButtonContainer 
-                                    iconName={purgeItem.required ? "thumbs-up" : "thumbs-o-up"}
-                                    iconStyle={{
-                                        color: 'green'
-                                    }}
-                                    onClick={() => {
-                                        toggleRequired(purgeItem);
-                                    }}
-                                    containerStyle = {{
-                                        backgroundColor: 'transparent',
-                                        borderWidth: 0,
-                                        padding:10
-                                    }}
-                                />
-                            </View>
-                        </View>
-                    );
-                })}
-            </ScrollView>
-        )
-    };
+    const _banner = (
+        <>
+            <View style={[styles.row,
+                {
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    borderBottomColor: colors.white,
+                    borderBottomWidth: 0.5,
+                }
+            ]}>
+                <ButtonContainer
+                    iconName="arrow-left"
+                    onClick={() => {
+                            if(callback) callback();
+                    }}
+                    iconStyle={{
+                        fontSize: 18,
+                        paddingLeft: 0,
+                        marginLeft: 0
+                    }}
+                    containerStyle={styles.bannerIcon}
+                />
+                <Text style={[styles.text, {color: 'white', fontSize: 18 }]}>Scan Session</Text>
+            </View>
+            <Text style={[styles.text, {color: 'white', fontSize: 18, padding: 10 }]}>{headerText}</Text>
+            <View style={[styles.row,
+                {
+                    alignItems: 'center',
+                    alignSelf: 'flex-end',
+                }
+            ]}>
+                <ButtonContainer 
+                    iconName="refresh"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => getHistory()}
+                    />
+                <ButtonContainer 
+                    iconName="ellipsis-v"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => openMenuSheet()}
+                />
+            </View>
+        </>
+    );
+
+    useEffect(() => {
+        updateBannerContent(_banner);
+    }, []);
 
     const onSorting = (type: purgingSort) => {
         if (type !== purgingSort.locations) return;
@@ -187,35 +186,197 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         );
     };
     return (
-        <View style={styles.container}>
-            <View style={[styles.row, styles.header, { justifyContent: 'space-between', alignItems: 'center'}]}>
-                <ButtonContainer 
-                    iconName="arrow-circle-left"
-                    onClick={() => {
-                        if(callback) callback();
-                    }}
-                    containerStyle = {{
-                        borderWidth:0,
-                    }}
-                    iconStyle={{
-                        fontSize: 30
-                    }}
-                />
-                <Text style={[styles.text, {color: 'white'}]}>{headerText}</Text>
-                <ButtonContainer 
-                    iconName="ellipsis-v"
-                    containerStyle={{
-                        borderWidth: 0,
-                        borderColor: 'transparent'
-                    }}
-                    iconStyle={{
-                        paddingHorizontal: 10,
-                    }}
-                    onClick={() => openMenuSheet()}
-                    />
-            </View>
-            {detailList()}
-
+        <View style={[styles.container, styles.padding]}>
+            <ScrollView  showsVerticalScrollIndicator={false}>
+                {purgeList.map((purgeItem: ScannedLabel, index: number) => {
+                    return (
+                            <View style={[
+                                styles.row,
+                                customStyles.box,
+                            ]} key={index}>
+                                <View style={{
+                                    backgroundColor: purgeItem.required ? colors.default : colors.main,
+                                    height: 25,
+                                    width: 25,
+                                    borderRadius: 50 / 2,
+                                    alignSelf: 'center'
+                                }}>
+                                </View>
+                                <View style={[styles.container, styles.padding]}>
+                                    <Text style={[
+                                        styles.container,
+                                        styles.text,
+                                        {
+                                            fontWeight: 'bold'
+                                        }
+                                        ]}>{purgeItem.productName}</Text>
+                                    <Text numberOfLines={1} style={[
+                                        styles.container,
+                                        styles.text,
+                                        {
+                                            opacity: 0.5,
+                                            fontSize: 10,
+                                        }
+                                        ]}>ID: {purgeItem.id}</Text>
+                                    <View style={[styles.row_between]}>
+                                        <View>
+                                            <>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="barcode" /> UPC
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.upc}
+                                                </Text>
+                                            </>
+                                            <>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="cube" /> Case Pack
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.casePack}
+                                                </Text>
+                                            </>
+                                            <>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="clock-o" /> Scanned
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.scannedAt?.toString()}
+                                                </Text>
+                                            </>
+                                        </View>
+                                        <View>
+                                            <>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="tag" /> Label ID
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.labelId}
+                                                </Text>
+                                            </>
+                                            <>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="location-arrow" /> Location
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.primaryLocation}
+                                                </Text>
+                                            </>
+                                            <View style={{flex:1}}>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.detail_text
+                                                ]}>
+                                                    <FontAwesome style={styles.detail_icon} name="location-arrow" /> Locations
+                                                </Text>
+                                                <Text numberOfLines={1} style={[
+                                                    styles.container,
+                                                    styles.text,
+                                                    {
+                                                        paddingHorizontal: 10
+                                                    }
+                                                ]}>
+                                                    {purgeItem.allLocations}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    </View>
+                                    {/* {
+                                        Object.entries(purgeItem).map(([key, value], labelIndex) => {
+                                            return (
+                                                <View style={[styles.row, {justifyContent: 'space-between'}]} key={labelIndex}>
+                                                    <Text style={customStyles.text}>{key}</Text>
+                                                    <Text style={customStyles.text}>{value?.toString()}</Text>
+                                                </View>
+                                            )
+                                        })
+                                    } */}
+                                    <View style={[styles.row, {
+                                        marginTop: 10,
+                                        justifyContent: 'space-between'
+                                    }]}>
+                                        <ButtonContainer 
+                                            iconName="trash-o"
+                                            text="Delete"
+                                            textStyle={{
+                                                color: 'red'
+                                            }}
+                                            iconStyle={{
+                                                color: 'red',
+                                            }}
+                                            onClick={() => {
+                                                removeFromPurged(purgeItem);
+                                            }}
+                                            containerStyle = {{
+                                                backgroundColor: colors.white,
+                                                borderRadius: 15,
+                                                paddingHorizontal: 10,
+                                            }}
+                                            />
+                                        <ButtonContainer 
+                                            iconName={purgeItem.required ? "thumbs-up" : "thumbs-o-up"}
+                                            text= "Approve/Verify"
+                                            textStyle={{
+                                                color: colors.whiteSoft
+                                            }}
+                                            iconStyle={{
+                                                color: colors.whiteSoft
+                                            }}
+                                            onClick={() => {
+                                                toggleRequired(purgeItem);
+                                            }}
+                                            containerStyle = {{
+                                                backgroundColor: colors.darkLight,
+                                                borderRadius: 15,
+                                                paddingHorizontal: 20,
+                                                }}
+                                        />
+                                    </View>
+                                
+                                </View>
+                        </View>
+                    );
+                })}
+            </ScrollView>
             <BottomSheetModal 
                 ref={modalRef}
                 snapPoints={['50%', '90%']}
@@ -260,6 +421,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    padding: {
         padding: 10,
     },
     header: {
@@ -274,6 +437,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-around'
     },
+    row_between: {
+        flexDirection: 'row',
+        justifyContent: 'space-between'
+    },
     text: {
         fontSize: 14,
         color: 'black'
@@ -286,12 +453,23 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center'
     },
-    actionMenuContainerIcon: {
-        borderBottomWidth: 0
+    bannerIcon: {
+        backgroundColor: colors.darkLight,
+        padding: 10,
+        margin: 2,
+        borderRadius: 5,
     },
     actionMenuIcon: {
         color: colors.default,
     },
+    detail_text: {
+        flex: 1,
+        opacity: 0.5,
+        fontSize: 10,
+    },
+    detail_icon: {
+        fontSize: 10,       
+    }
 }); 
 
 export default PurgingHistoryDetail;

@@ -3,16 +3,19 @@ import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 
 import PurgingContainer from './features/purging/PurgingContainer'; 
 import { colors } from "./common/global";
+import { BannerProvider } from "./common/hooks/bannerHook";
 
 export default function App() {
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="auto" />
-        <PurgingContainer />
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <BannerProvider>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.container}>
+          <StatusBar barStyle="light-content" />
+          <PurgingContainer />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </BannerProvider>
   );
 }
 

@@ -14,10 +14,12 @@ import { customizePurgingHeader } from "./helpers/helper";
 import { colors, customStyles} from "../../common/global";
 interface IProps {
     callback?: () => Promise<void> | void;
+    setBannerContentHandler?: (content?: React.ReactNode) => void;
 };
 
 const PurgingHistory: React.FC<IProps> = ({
-    callback
+    callback,
+    setBannerContentHandler,
 }): React.ReactNode => {
     const [visibleDetail, setVisibleDetail] = useState<boolean>(false);
     const [keys, setKeys] = useState<Array<string>>([]);
@@ -26,13 +28,10 @@ const PurgingHistory: React.FC<IProps> = ({
     const getHistory = () => {
         const _keys: Array<string> = Storage.getAllKeys();
         const sortedKeys = sortKeys(_keys);
-        console.log("===sorted: ", sortedKeys);
         setKeys(sortedKeys);
     };
 
     const sortKeys = (_keys: string[]): string[] => {
-        const formatDate = (d: string) => d.replace('PURGE_ID_', '');
-
         return [..._keys].sort((a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0));
     };
 
@@ -54,6 +53,7 @@ const PurgingHistory: React.FC<IProps> = ({
                     setVisibleDetail(false);
                     setSelectedKeys("");
                     getHistory();
+                    if(setBannerContentHandler) setBannerContentHandler();
                 }}
             /> 
         );
@@ -61,9 +61,6 @@ const PurgingHistory: React.FC<IProps> = ({
 
     return (
         <View style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.headerText}>History</Text>
-            </View>
             <ScrollView showsVerticalScrollIndicator={false}>
                 {keys.map((k: string, index: number) => {
                     return(

@@ -37,13 +37,13 @@ const ButtonContainer: React.FC<IProps> = ({
 
     return (
         <TouchableOpacity
-            style = {[Styles.container, {...containerStyle}]}
+            style = {[Styles.container, Styles.row, {...containerStyle}]}
             onPress={onCloseHandler}
         >
             {Boolean(iconName) && (
                 <FontAwesome
-                name={iconName}
-                style={[Styles.icon, {...iconStyle}]}
+                    name={iconName}
+                    style={[Styles.icon, {...iconStyle}]}
                 />
             )}
             {text !== undefined &&
@@ -59,6 +59,10 @@ const Styles = StyleSheet.create({
         borderRadius: 5,
         alignItems: 'center',
         backgroundColor: colors.default,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'center',
     },
     text: {
         color: 'white',
