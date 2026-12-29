@@ -31,9 +31,7 @@ const ButtonContainer: React.FC<IProps> = ({
     iconStyle,
 }) => {
 
-    const onCloseHandler = () => {
-        if(onClick) onClick();
-    }
+    const onCloseHandler = () => onClick?.();
 
     return (
         <TouchableOpacity
