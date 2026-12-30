@@ -31,10 +31,11 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const [purgeList, setPurgeList] = useState<ScannedLabel[]>([]);
     const [visiblePurging, setVisiblePurging] = useState<boolean>(false);
-    const [sortStatus, setSortStatus] = useState({
+    const [sortStatus, setSortStatus] = useState<{type: purgingSort, isSorted: boolean}>({
         type: purgingSort.locations,
         isSorted: false,
     });
+
     const { updateBannerContent } = useBanner();
 
     const modalRef = useRef<BottomSheetModal>(null);
@@ -65,7 +66,10 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         )        
     };
 
-    const onContinuePurgning = () => setVisiblePurging(true);
+    const onContinuePurgning = () => {
+        setVisiblePurging(true);
+        updateBannerContent(_bannerHeader);
+    }
 
     const removeFromPurged = (item: ScannedLabel) => {
         const doRemove = () => {
@@ -111,65 +115,69 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         modalRef.current?.present();
     };
 
-    const _banner = (
-        <>
-            <View style={[styles.row,
-                {
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                    borderBottomColor: colors.white,
-                    borderBottomWidth: 0.5,
-                }
-            ]}>
-                <ButtonContainer
-                    iconName="arrow-left"
-                    onClick={() => {
-                            if(callback) callback();
-                    }}
-                    iconStyle={{
-                        fontSize: 18,
-                        paddingLeft: 0,
-                        marginLeft: 0
-                    }}
-                    containerStyle={styles.bannerIcon}
-                />
-                <Text style={[styles.text, {color: 'white', fontSize: 18 }]}>Scan Session</Text>
-            </View>
-            <Text style={[styles.text, {color: 'white', fontSize: 18, padding: 10 }]}>{headerText}</Text>
-            <View style={[styles.row,
-                {
-                    alignItems: 'center',
-                    alignSelf: 'flex-end',
-                }
-            ]}>
-                <ButtonContainer 
-                    iconName="trash-o"
-                    containerStyle={styles.bannerIcon}
-                    onClick={() => onDelete()}
-                />
-                <View style={{flex: 1}}></View>
-                <ButtonContainer 
-                    iconName="camera"
-                    containerStyle={styles.bannerIcon}
-                    onClick={() => onContinuePurgning()}
-                />
-                <ButtonContainer 
-                    iconName="refresh"
-                    containerStyle={styles.bannerIcon}
-                    onClick={() => getHistory()}
-                />
-                <ButtonContainer 
-                    iconName="sort-amount-asc"
-                    containerStyle={styles.bannerIcon}
-                    onClick={() => onSorting(purgingSort.locations)}
-                />
-                <ButtonContainer 
-                    iconName="ellipsis-v"
-                    containerStyle={styles.bannerIcon}
-                    onClick={() => openMenuSheet()}
-                />
-            </View>
-        </>
+    const _bannerHeader = (
+            <>
+                <View style={[styles.row,
+                    {
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        borderBottomColor: colors.white,
+                        borderBottomWidth: 0.5,
+                    }
+                ]}>
+                    <ButtonContainer
+                        iconName="arrow-left"
+                        onClick={() => {
+                                if(callback) callback();
+                        }}
+                        iconStyle={{
+                            fontSize: 18,
+                            paddingLeft: 0,
+                            marginLeft: 0
+                        }}
+                        containerStyle={styles.bannerIcon}
+                    />
+                    <Text style={[styles.text, {color: 'white', fontSize: 18 }]}>Scan Session</Text>
+                </View>
+                <Text style={[styles.text, {color: 'white', fontSize: 18, padding: 10 }]}>
+                    {headerText}
+                </Text>
+            </>
+    );
+    const _bannerActions = (
+        <View style={[styles.row,
+            {
+                alignItems: 'center',
+                alignSelf: 'flex-end',
+            },
+        ]}>
+        <ButtonContainer 
+                iconName="trash-o"
+                containerStyle={styles.bannerIcon}
+                onClick={() => onDelete()}
+            />
+            <View style={{flex: 1}}></View>
+            <ButtonContainer 
+                iconName="camera"
+                containerStyle={styles.bannerIcon}
+                onClick={() => onContinuePurgning()}
+            />
+            <ButtonContainer 
+                iconName="refresh"
+                containerStyle={styles.bannerIcon}
+                onClick={() => getHistory()}
+            />
+            <ButtonContainer 
+                iconName="sort-amount-asc"
+                containerStyle={styles.bannerIcon}
+                onClick={() => onSorting(purgingSort.locations)}
+            />
+            <ButtonContainer 
+                iconName="ellipsis-v"
+                containerStyle={styles.bannerIcon}
+                onClick={() => openMenuSheet()}
+            />
+        </View>
     );
 
     const onSorting = (type: purgingSort) => {
@@ -188,8 +196,20 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         });
     };
    
+    const loadBanner = () => updateBannerContent(
+        <>
+            {_bannerHeader}
+            {_bannerActions}
+        </>);
+
+    const onFilterRequired = () => {
+        setPurgeList(prev => 
+            [...prev].filter(x => x.required)
+        );
+    };
+
     useEffect(() => {
-        updateBannerContent(_banner);
+        loadBanner();
         getHistory();
     }, []);
     
@@ -201,14 +221,30 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     scannedLabel: purgeList
                 }}
                 callback={() => {
-                    setVisiblePurging(false)
+                    setVisiblePurging(false);
+                    loadBanner();
                     getHistory();
                 }}
             />
         );
     };
+
     return (
         <View style={[styles.container, styles.padding]}>
+            <View style={[styles.row]}>
+                <TouchableOpacity 
+                    style={[styles.summary]} 
+                    onPress={getHistory}
+                >
+                    <Text style={[styles.summaryText]}>Total: {purgeList?.length?? 0}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    style={[styles.summary]} 
+                    onPress={onFilterRequired}
+                >
+                    <Text style={[styles.summaryText]}>Approved/Verified: {purgeList?.filter(x => x.required)?.length ?? 0}</Text>
+                </TouchableOpacity>
+            </View>
             <ScrollView  showsVerticalScrollIndicator={false}>
                 {purgeList.map((purgeItem: ScannedLabel, index: number) => {
                     return (
@@ -452,6 +488,18 @@ const styles = StyleSheet.create({
     row_between: {
         flexDirection: 'row',
         justifyContent: 'space-between'
+    },
+    summary: {
+        backgroundColor: colors.white,
+        padding: 5,
+        flex: 1,
+        borderRadius: 5,
+        margin: 5,
+        alignItems: 'center'
+    },
+    summaryText: {
+        color: colors.darkLight,
+        fontSize: 14
     },
     text: {
         fontSize: 14,
