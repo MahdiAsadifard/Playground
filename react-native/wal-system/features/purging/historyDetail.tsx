@@ -31,6 +31,10 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const [purgeList, setPurgeList] = useState<ScannedLabel[]>([]);
     const [visiblePurging, setVisiblePurging] = useState<boolean>(false);
+    const [sortStatus, setSortStatus] = useState({
+        type: purgingSort.locations,
+        isSorted: false,
+    });
     const { updateBannerContent } = useBanner();
 
     const modalRef = useRef<BottomSheetModal>(null);
@@ -99,6 +103,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 object: purgedItem
             });
             getHistory();
+            if(sortStatus.isSorted) onSorting(purgingSort.locations);
         }
     };
 
@@ -138,10 +143,26 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 }
             ]}>
                 <ButtonContainer 
+                    iconName="trash-o"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onDelete()}
+                />
+                <View style={{flex: 1}}></View>
+                <ButtonContainer 
+                    iconName="camera"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onContinuePurgning()}
+                />
+                <ButtonContainer 
                     iconName="refresh"
                     containerStyle={styles.bannerIcon}
                     onClick={() => getHistory()}
-                    />
+                />
+                <ButtonContainer 
+                    iconName="sort-amount-asc"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onSorting(purgingSort.locations)}
+                />
                 <ButtonContainer 
                     iconName="ellipsis-v"
                     containerStyle={styles.bannerIcon}
@@ -151,12 +172,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         </>
     );
 
-    useEffect(() => {
-        updateBannerContent(_banner);
-    }, []);
-
     const onSorting = (type: purgingSort) => {
-        if (type !== purgingSort.locations) return;
+        if (type === null || type === undefined) return;
 
         setPurgeList(prev =>
             [...prev].sort((a, b) => {
@@ -165,9 +182,14 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 return a.primaryLocation.localeCompare(b.primaryLocation, undefined, { numeric: true });
             })
         );
+        setSortStatus({
+            isSorted: true,
+            type: type
+        });
     };
    
     useEffect(() => {
+        updateBannerContent(_banner);
         getHistory();
     }, []);
     
@@ -320,16 +342,6 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                             </View>
                                         </View>
                                     </View>
-                                    {/* {
-                                        Object.entries(purgeItem).map(([key, value], labelIndex) => {
-                                            return (
-                                                <View style={[styles.row, {justifyContent: 'space-between'}]} key={labelIndex}>
-                                                    <Text style={customStyles.text}>{key}</Text>
-                                                    <Text style={customStyles.text}>{value?.toString()}</Text>
-                                                </View>
-                                            )
-                                        })
-                                    } */}
                                     <View style={[styles.row, {
                                         marginTop: 10,
                                         justifyContent: 'space-between'
@@ -368,7 +380,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                                 backgroundColor: colors.darkLight,
                                                 borderRadius: 15,
                                                 paddingHorizontal: 20,
-                                                }}
+                                            }}
                                         />
                                     </View>
                                 
