@@ -172,7 +172,6 @@ const CameraContainer: React.FC<IProps> = ({
     }
 
     return(
-        <>
         <CameraView 
             style={Styles.container}
             facing={cameraFacing}
@@ -219,7 +218,6 @@ const CameraContainer: React.FC<IProps> = ({
                 )}
             </View>
         </CameraView>
-        </>
     );
 };
 

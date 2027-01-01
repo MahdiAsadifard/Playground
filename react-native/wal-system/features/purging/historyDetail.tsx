@@ -16,7 +16,7 @@ import Purging from "./Purging";
 import { customizePurgingHeader } from "./helpers/helper";
 import { ScannedLabel } from "../../types/camera";
 import { colors, customStyles } from "../../common/global";
-import { purgingSort } from "../../types/puring";
+import { PurgingSort } from "../../types/puring";
 import { useBanner } from "../../common/hooks/bannerHook";
 
 interface IProps {
@@ -31,8 +31,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const [purgeList, setPurgeList] = useState<ScannedLabel[]>([]);
     const [visiblePurging, setVisiblePurging] = useState<boolean>(false);
-    const [sortStatus, setSortStatus] = useState<{type: purgingSort, isSorted: boolean}>({
-        type: purgingSort.locations,
+    const [sortStatus, setSortStatus] = useState<{type: PurgingSort, isSorted: boolean}>({
+        type: PurgingSort.LOCATIONS,
         isSorted: false,
     });
 
@@ -68,7 +68,6 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
 
     const onContinuePurgning = () => {
         setVisiblePurging(true);
-        updateBannerContent(_bannerHeader);
     }
 
     const removeFromPurged = (item: ScannedLabel) => {
@@ -107,7 +106,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                 object: purgedItem
             });
             getHistory();
-            if(sortStatus.isSorted) onSorting(purgingSort.locations);
+            if(sortStatus.isSorted) onSorting(PurgingSort.LOCATIONS);
         }
     };
 
@@ -115,7 +114,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
         modalRef.current?.present();
     };
 
-    const _bannerHeader = (
+    const _bannerHeader =(isContinuePurging?: boolean) => {
+        return (
             <>
                 <View style={[styles.row,
                     {
@@ -128,7 +128,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     <ButtonContainer
                         iconName="arrow-left"
                         onClick={() => {
-                                if(callback) callback();
+                            if(callback) callback();
                         }}
                         iconStyle={{
                             fontSize: 18,
@@ -143,44 +143,47 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     {headerText}
                 </Text>
             </>
-    );
-    const _bannerActions = (
-        <View style={[styles.row,
-            {
-                alignItems: 'center',
-                alignSelf: 'flex-end',
-            },
-        ]}>
-        <ButtonContainer 
-                iconName="trash-o"
-                containerStyle={styles.bannerIcon}
-                onClick={() => onDelete()}
-            />
-            <View style={{flex: 1}}></View>
+        );
+    };
+    const _bannerActions = () => {
+        return (
+            <View style={[styles.row,
+                {
+                    alignItems: 'center',
+                    alignSelf: 'flex-end',
+                },
+            ]}>
             <ButtonContainer 
-                iconName="camera"
-                containerStyle={styles.bannerIcon}
-                onClick={() => onContinuePurgning()}
-            />
-            <ButtonContainer 
-                iconName="refresh"
-                containerStyle={styles.bannerIcon}
-                onClick={() => getHistory()}
-            />
-            <ButtonContainer 
-                iconName="sort-amount-asc"
-                containerStyle={styles.bannerIcon}
-                onClick={() => onSorting(purgingSort.locations)}
-            />
-            <ButtonContainer 
-                iconName="ellipsis-v"
-                containerStyle={styles.bannerIcon}
-                onClick={() => openMenuSheet()}
-            />
-        </View>
-    );
+                    iconName="trash-o"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onDelete()}
+                />
+                <View style={{flex: 1}}></View>
+                <ButtonContainer 
+                    iconName="camera"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onContinuePurgning()}
+                />
+                <ButtonContainer 
+                    iconName="refresh"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => getHistory()}
+                />
+                <ButtonContainer 
+                    iconName="sort-amount-asc"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => onSorting(PurgingSort.LOCATIONS)}
+                />
+                <ButtonContainer 
+                    iconName="ellipsis-v"
+                    containerStyle={styles.bannerIcon}
+                    onClick={() => openMenuSheet()}
+                />
+            </View>
+        )
+    };
 
-    const onSorting = (type: purgingSort) => {
+    const onSorting = (type: PurgingSort) => {
         if (type === null || type === undefined) return;
 
         setPurgeList(prev =>
@@ -198,8 +201,8 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
    
     const loadBanner = () => updateBannerContent(
         <>
-            {_bannerHeader}
-            {_bannerActions}
+            {_bannerHeader(false)}
+            {_bannerActions()}
         </>);
 
     const onFilterRequired = () => {
@@ -221,6 +224,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                     scannedLabel: purgeList
                 }}
                 callback={() => {
+                    console.log("callback called");
                     setVisiblePurging(false);
                     loadBanner();
                     getHistory();
@@ -248,7 +252,7 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
             <ScrollView  showsVerticalScrollIndicator={false}>
                 {purgeList.map((purgeItem: ScannedLabel, index: number) => {
                     return (
-                            <View style={[
+                        <View style={[
                                 styles.row,
                                 customStyles.box,
                             ]} key={index}>
@@ -386,16 +390,16 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                             iconName="trash-o"
                                             text="Delete"
                                             textStyle={{
-                                                color: 'red'
+                                                color: colors.whiteSoft,
                                             }}
                                             iconStyle={{
-                                                color: 'red',
+                                                color: colors.whiteSoft,
                                             }}
                                             onClick={() => {
                                                 removeFromPurged(purgeItem);
                                             }}
                                             containerStyle = {{
-                                                backgroundColor: colors.white,
+                                                backgroundColor: colors.danger,
                                                 borderRadius: 15,
                                                 paddingHorizontal: 10,
                                             }}
@@ -441,10 +445,10 @@ const PurgingHistoryDetail: React.FC<IProps> = ({
                                 iconStyle={styles.actionMenuIcon}
                             />
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={() => onSorting(purgingSort.locations)}>
+                        <TouchableOpacity style={[styles.row, styles.actionMenuContainer]} onPress={() => onSorting(PurgingSort.LOCATIONS)}>
                             <Text>Sort by Location</Text>
                             <ButtonContainer 
-                                onClick={() => onSorting(purgingSort.locations)}
+                                onClick={() => onSorting(PurgingSort.LOCATIONS)}
                                 containerStyle = {styles.actionMenuContainer}
                                 iconName="sort-amount-asc"
                                 iconStyle={styles.actionMenuIcon}

@@ -6,9 +6,11 @@ export const colors = {
     transparent: 'transparent',
     white: '#fff',
     whiteSoft: '#F8FAFC',
+    grey: '#d4d4d4',
     box: '#ece5b0',
     dark: '#0F172A',
-    darkLight: '#283451'
+    darkLight: '#283451',
+    danger: '#b20e3a',
 };
 export const customStyles = StyleSheet.create({
     box: {
